@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 歆悦的生日祝福墙 (Gitee版)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff6b9d;
+            --secondary: #ffd166;
+            --bg: #fff9f9;
+            --card: #ffffff;
+            --text: #333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 215, 102, 0.1) 0%, transparent 20%);
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary), #ff8e53);
+            color: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.2);
+        }
+        h1 { font-size: 2.8rem; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2rem; opacity: 0.9; max-width: 600px; margin: 0 auto 25px; }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        @media (max-width: 768px) { .content { grid-template-columns: 1fr; } }
+        .form-section, .blessings-section {
+            background-color: var(--card);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        .section-title {
+            color: var(--primary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        input, textarea {
+            width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 10px;
+            font-family: inherit; font-size: 1rem; transition: all 0.3s;
+        }
+        input:focus, textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.2); }
+        textarea { min-height: 120px; resize: vertical; }
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary), #ff8e53);
+            color: white; border: none; padding: 16px 40px; font-size: 1.1rem;
+            border-radius: 50px; cursor: pointer; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; transition: all 0.3s; margin-top: 10px;
+        }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 7px 20px rgba(255, 107, 157, 0.3); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .message { padding: 15px; border-radius: 10px; margin-top: 20px; text-align: center; display: none; }
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block; }
+        .blessings-container { max-height: 600px; overflow-y: auto; padding-right: 10px; }
+        .blessing-card {
+            background: #fafafa; border-left: 5px solid var(--primary); border-radius: 10px;
+            padding: 20px; margin-bottom: 20px; transition: all 0.3s;
+        }
+        .blessing-card:hover { transform: translateX(5px); }
+        .blessing-header { display: flex; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; }
+        .blessing-author { font-weight: bold; color: var(--primary); }
+        .blessing-time { color: #888; font-size: 0.9rem; }
+        .blessing-impression { color: #666; font-style: italic; margin-bottom: 10px; padding-left: 10px; border-left: 2px dashed #ddd; }
+        .blessing-text { font-size: 1.05rem; line-height: 1.7; white-space: pre-line; }
+        .blessing-text::before { content: "💌 "; }
+        .empty-state { text-align: center; padding: 50px 20px; color: #888; }
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .refresh-btn { background: #f0f0f0; border: none; padding: 10px 20px; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .auto-refresh-status { display: flex; align-items: center; gap: 8px; color: #666; font-size: 0.9rem; }
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        footer { text-align: center; padding: 30px 20px; color: #888; margin-top: 40px; border-top: 1px solid #eee; }
+        .loading { text-align: center; padding: 30px; color: #888; }
+        .deploy-info {
+            background: #e8f4f8; padding: 15px; border-radius: 10px; margin-top: 20px;
+            font-size: 0.9rem; color: #2c6c8a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎂 歆悦的生日祝福墙</h1>
+            <p class="subtitle">每一份祝福都是特别的礼物，直接在这里写下你想对她说的话吧！</p>
+            <div class="stats">
+                <div class="stat-box"><i class="fas fa-heart"></i> <span id="blessingsCount">0</span> 份祝福</div>
+                <div class="stat-box"><i class="fas fa-sync-alt"></i> <span id="lastUpdate">刚刚</span></div>
+                <div class="stat-box auto-refresh-status"><i class="fas fa-circle blink" style="color: #4CAF50;"></i> 自动更新已开启</div>
+            </div>
+        </header>
+        <div class="content">
+            <section class="form-section">
+                <h2 class="section-title"><i class="fas fa-edit"></i> 写下你的祝福</h2>
+                <form id="blessingForm">
+                    <div class="form-group"><label for="userName"><i class="fas fa-user"></i> 你的昵称 *</label><input type="text" id="userName" placeholder="例如：达利园" required></div>
+                    <div class="form-group"><label for="userImpression"><i class="fas fa-star"></i> 你对歆悦的印象</label><input type="text" id="userImpression" placeholder="例如：可爱、温暖、全能..."></div>
+                    <div class="form-group"><label for="userBlessing"><i class="fas fa-comment-dots"></i> 生日祝福 *</label><textarea id="userBlessing" placeholder="写下你最想对歆悦说的话..." required></textarea></div>
+                    <button type="submit" class="submit-btn" id="submitBtn"><i class="fas fa-paper-plane"></i> 提交祝福</button>
+                </form>
+                <div class="message" id="formMessage"></div>
+                <div class="deploy-info">
+                    <p><i class="fas fa-info-circle"></i> 提示：祝福提交后，页面将在30秒内自动更新，所有人可见。</p>
+                </div>
+            </section>
+            <section class="blessings-section">
+                <div class="controls">
+                    <h2 class="section-title"><i class="fas fa-birthday-cake"></i> 大家的祝福</h2>
+                    <button class="refresh-btn" id="refreshBtn"><i class="fas fa-redo"></i> 刷新</button>
+                </div>
+                <div class="blessings-container" id="blessingsContainer">
+                    <div class="loading"><i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i><p>正在加载祝福...</p></div>
+                </div>
+            </section>
+        </div>
+        <footer>
+            <p>❤️ 为歆悦制作的生日祝福墙 | 数据实时同步 | 最后更新: <span id="currentTime">-</span></p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">Powered by Vercel + Gitee Pages</p>
+        </footer>
+    </div>
+
+    <script>
+        // ================= ！唯一需要修改的配置 ！=================
+        const BACKEND_API_URL = 'https://birthday-backend-vert.vercel.app'; // 🔧 请替换成你自己的Vercel地址
+        // ======================================================
+
+        let blessings = [];
+        let autoRefreshInterval;
+        const blessingsContainer = document.getElementById('blessingsContainer');
+        const blessingsCountEl = document.getElementById('blessingsCount');
+        const form = document.getElementById('blessingForm');
+        const formMessage = document.getElementById('formMessage');
+        const submitBtn = document.getElementById('submitBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+
+        // 显示消息
+        function showMessage(text, type = 'success') {
+            formMessage.textContent = text;
+            formMessage.className = `message ${type}`;
+            formMessage.style.display = 'block';
+            if (type === 'success') setTimeout(() => { formMessage.style.display = 'none'; }, 5000);
+        }
+
+        // 获取所有祝福
+        async function fetchBlessings() {
+            try {
+                const response = await fetch(`${BACKEND_API_URL}/api/blessings`);
+                const data = await response.json();
+                if (data.success) {
+                    blessings = data.blessings;
+                    renderBlessings();
+                    return true;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                console.error('获取祝福失败:', error);
+                blessingsContainer.innerHTML = `<div class="message error">加载失败，请检查网络或稍后重试。</div>`;
+                return false;
+            }
+        }
+
+        // 渲染祝福列表
+        function renderBlessings() {
+            if (blessings.length === 0) {
+                blessingsContainer.innerHTML = `<div class="empty-state"><i class="fas fa-gift"></i><h3>还没有祝福哦</h3><p>快来写下第一个祝福吧！</p></div>`;
+                blessingsCountEl.textContent = '0';
+                return;
+            }
+            let html = '';
+            blessings.forEach(item => {
+                html += `<div class="blessing-card">
+                    <div class="blessing-header"><div class="blessing-author">${escapeHtml(item.name)}</div><div class="blessing-time">${item.time}</div></div>
+                    ${item.impression ? `<div class="blessing-impression">印象：${escapeHtml(item.impression)}</div>` : ''}
+                    <div class="blessing-text">${escapeHtml(item.blessing)}</div>
+                </div>`;
+            });
+            blessingsContainer.innerHTML = html;
+            blessingsCountEl.textContent = blessings.length;
+            document.getElementById('lastUpdate').textContent = '刚刚';
+            updateCurrentTime();
+        }
+
+        // 提交新祝福
+        async function submitNewBlessing(name, impression, blessing) {
+            const response = await fetch(`${BACKEND_API_URL}/api/blessings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, impression, blessing })
+            });
+            return await response.json();
+        }
+
+        // 处理表单提交
+        async function handleSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('userName').value.trim();
+            const impression = document.getElementById('userImpression').value.trim();
+            const blessing = document.getElementById('userBlessing').value.trim();
+
+            if (!name || !blessing) { showMessage('请填写昵称和祝福内容', 'error'); return; }
+
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 提交中...';
+
+            try {
+                const result = await submitNewBlessing(name, impression, blessing);
+                if (result.success) {
+                    showMessage(`✅ 感谢 ${name} 的祝福！页面即将更新。`);
+                    form.reset();
+                    setTimeout(fetchBlessings, 2000); // 2秒后刷新列表
+                } else {
+                    showMessage(`提交失败: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误，提交失败', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        }
+
+        // 手动刷新
+        async function handleManualRefresh() {
+            const originalText = refreshBtn.innerHTML;
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 刷新中...';
+            await fetchBlessings();
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = originalText;
+        }
+
+        // 更新当前时间
+        function updateCurrentTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('zh-CN');
+        }
+
+        // 安全转义
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        // 初始化
+        async function init() {
+            updateCurrentTime(); setInterval(updateCurrentTime, 1000);
+            form.addEventListener('submit', handleSubmit);
+            refreshBtn.addEventListener('click', handleManualRefresh);
+            await fetchBlessings();
+            autoRefreshInterval = setInterval(fetchBlessings, 30000); // 每30秒自动刷新一次
+            console.log('🎉 生日祝福墙前端已初始化，后端地址:', BACKEND_API_URL);
+        }
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
